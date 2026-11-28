@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101b1a">
+<title>SHAHEEN QUIZ</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap');
+:root{--bg:#0b1413;--panel:#142321;--panel2:#1b302b;--gold:#f2bd58;--mint:#8dd6b2;--text:#f5f1e8;--muted:#a9b9ae;--red:#ff7770}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:'Cairo',Tahoma,sans-serif;color:var(--text);background:radial-gradient(ellipse at 50% -15%,#315044 0,#152923 35%,#0b1413 75%);display:flex;align-items:center;justify-content:center;padding:22px;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.13;background-image:radial-gradient(#d8c08c 1px,transparent 1px);background-size:35px 35px}
+.app{width:min(760px,100%);position:relative}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;color:var(--muted);font-size:13px}.brand{font-weight:900;letter-spacing:2px;color:var(--gold);direction:ltr}.pill{border:1px solid #456256;border-radius:99px;padding:6px 12px;background:#12211e}
+.screen{display:none;background:linear-gradient(145deg,rgba(27,48,43,.97),rgba(15,29,26,.98));border:1px solid #3b5a4d;border-radius:26px;padding:clamp(22px,5vw,42px);box-shadow:0 24px 80px #0008;overflow:hidden}.screen.active{display:block;animation:rise .35s ease}@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.hero{text-align:center}.emblem{width:104px;height:104px;border-radius:30px;margin:0 auto 18px;display:grid;place-items:center;font-size:54px;background:linear-gradient(145deg,#385c48,#172b25);border:1px solid #72947a;box-shadow:0 12px 35px #0005}.eyebrow{color:var(--mint);font-size:13px;font-weight:800;letter-spacing:2px}.hero h1{font-size:clamp(36px,8vw,60px);line-height:1.1;margin:8px 0;color:var(--gold);direction:ltr}.hero h2{font-size:22px;margin:10px 0}.desc{color:var(--muted);max-width:520px;margin:10px auto 24px;line-height:1.9}.features{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:20px 0 26px}.features span{background:#213b32;border:1px solid #3c5b4d;border-radius:12px;padding:8px 13px;font-size:13px}
+button{font-family:inherit;cursor:pointer;border:0}.primary{background:linear-gradient(110deg,#f3c66e,#d99b3c);color:#1b241d;font-weight:900;padding:14px 26px;border-radius:14px;font-size:17px;box-shadow:0 7px 0 #986b2d;transition:.15s}.primary:hover{transform:translateY(-2px);filter:brightness(1.05)}.primary:active{transform:translateY(3px);box-shadow:0 3px 0 #986b2d}.secondary{background:#263d35;border:1px solid #4d6b5b;color:var(--text);padding:11px 18px;border-radius:12px;font-weight:700}
+.namebox{display:flex;gap:9px;max-width:390px;margin:0 auto 16px}.namebox input{min-width:0;flex:1;border-radius:12px;border:1px solid #557264;background:#0e1b18;color:white;padding:12px 14px;font:inherit;outline:none}.namebox input:focus{border-color:var(--gold)}
+.hud{display:flex;justify-content:space-between;gap:10px;margin-bottom:18px}.stat{flex:1;background:#10201c;border:1px solid #365448;border-radius:13px;padding:9px 13px;text-align:center}.stat small{display:block;color:var(--muted);font-size:11px}.stat strong{font-size:19px;color:var(--gold)}.progress-wrap{height:8px;background:#0a1512;border-radius:99px;overflow:hidden;margin:8px 0 22px}.progress{height:100%;width:0;background:linear-gradient(90deg,#8bd3ad,#f0c267);transition:width .3s}
+.qmeta{display:flex;align-items:center;justify-content:space-between;color:var(--mint);font-size:13px;font-weight:800}.timer{color:var(--gold);direction:ltr}.timer.urgent{color:var(--red);animation:pulse .5s infinite alternate}@keyframes pulse{to{opacity:.5}}.question{font-size:clamp(20px,4vw,27px);line-height:1.65;margin:16px 0 22px}.answers{display:grid;grid-template-columns:1fr 1fr;gap:12px}.answer{background:#1c342d;border:1px solid #416153;color:var(--text);padding:14px 15px;border-radius:14px;text-align:right;font-size:15px;line-height:1.6;transition:.18s;min-height:65px}.answer:hover:not(:disabled){background:#29483b;border-color:var(--gold);transform:translateY(-2px)}.answer:disabled{cursor:default;opacity:1}.answer.correct{background:#1f503d;border-color:#79d5a5}.answer.wrong{background:#542d2b;border-color:#ef8278}.answer .letter{display:inline-grid;place-items:center;width:27px;height:27px;border-radius:8px;background:#0d1c17;color:var(--gold);margin-left:9px;font-weight:900}
+.feedback{min-height:32px;margin:15px 0;color:var(--mint);font-weight:700}.question-foot{display:flex;justify-content:space-between;align-items:center;gap:10px}.muted{color:var(--muted);font-size:12px}.result{text-align:center}.result .big{font-size:70px;margin:8px}.result h2{font-size:30px;color:var(--gold);margin:4px}.score{font-size:46px;font-weight:900;color:var(--mint);direction:ltr}.result p{color:var(--muted);line-height:1.9}.result-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:22px}.note{font-size:11px;color:#8fa69a;line-height:1.8;margin-top:22px;border-top:1px solid #355044;padding-top:13px}.toast{color:var(--gold);font-size:13px;margin-top:12px}
+@media(max-width:560px){body{padding:12px}.screen{border-radius:20px;padding:22px 17px}.answers{grid-template-columns:1fr}.answer{min-height:56px}.hud{gap:6px}.stat{padding:7px 5px}.stat strong{font-size:16px}.question{margin:12px 0 16px}.question-foot{align-items:flex-end}}
+
+/* SHAHEEN QUIZ — refreshed colorful theme */
+:root{
+ --bg:#10172b;--panel:#1b2850;--panel2:#263b68;
+ --gold:#ffd166;--mint:#67e8d2;--text:#f8f7ff;
+ --muted:#c0c9e4;--red:#ff7b91
+}
+body{
+ background:
+  radial-gradient(ellipse at 12% 8%,rgba(104,91,190,.42),transparent 36%),
+  radial-gradient(ellipse at 88% 90%,rgba(34,190,178,.20),transparent 34%),
+  linear-gradient(135deg,#10172b,#182b50 55%,#10172b);
+}
+body:before{
+ opacity:.12;
+ background-image:radial-gradient(#d9e5ff 1px,transparent 1px);
+}
+.top .pill{background:#253865;border-color:#6279b8;color:#e9efff}
+.screen{
+ background:linear-gradient(145deg,rgba(39,54,101,.97),rgba(22,31,65,.98));
+ border-color:#6478b8;
+ box-shadow:0 24px 80px #05091c99;
+}
+.emblem{
+ background:linear-gradient(145deg,#4c77b8,#28396e);
+ border-color:#91b8ff;
+ box-shadow:0 12px 35px #080e2780;
+}
+.eyebrow{color:#7df0dc}
+.features span{
+ background:#304779;border-color:#627db8;color:#f2f4ff;
+}
+.primary{
+ background:linear-gradient(110deg,#ffe08a,#ffb84d);
+ color:#20264a;
+ box-shadow:0 7px 0 #a96c32;
+}
+.primary:active{box-shadow:0 3px 0 #a96c32}
+.secondary{
+ background:#304779;border-color:#718bc8;color:#f8f7ff;
+}
+.namebox input{
+ background:#121d3b;border-color:#718bc8;color:#fff;
+}
+.namebox input:focus{border-color:#ffd166}
+.stat{background:#1b2b55;border-color:#526ba6}
+.stat strong{color:#ffe08a}
+.progress-wrap{background:#101a38}
+.progress{background:linear-gradient(90deg,#67e8d2,#ffd166,#ff9f75)}
+.answer{
+ background:#293d70;border-color:#607db9;color:#fff;
+}
+.answer:hover:not(:disabled){
+ background:#38538e;border-color:#ffe08a;
+}
+.answer .letter{background:#17264d;color:#ffe08a}
+.answer.correct{background:#17634f;border-color:#67e8b5}
+.answer.wrong{background:#713b58;border-color:#ff91a4}
+.feedback{color:#8cf2df}
+.result .score{color:#8cf2df}
+.note{border-color:#435b96;color:#b9c8e8}
+
+</style>
+</head>
+<body>
+<main class="app">
+ <div class="top"><div class="brand">🌿 SHAHEEN QUIZ</div><div class="pill">نسخة إهداء من أحد المعجبين ❤️</div></div>
+ <section id="home" class="screen active hero">
+  <div class="emblem">🧭</div><div class="eyebrow">THE SURVIVAL CHALLENGE</div>
+  <h1>SHAHEEN QUIZ</h1><h2>هل أنت مستعد للتحدّي؟</h2>
+  <p class="desc">اختبر معلوماتك عن أجواء المغامرات وصانع المحتوى شاهين، واكتشف هل عندك عقلية مستكشف؟</p>
+  <div class="features"><span>❓ 15 سؤالًا</span><span>⏱️ 20 ثانية للسؤال</span><span>🏆 نقاط ومستويات</span></div>
+  <div class="namebox"><input id="playerName" maxlength="18" placeholder="اكتب اسمك (اختياري)" autocomplete="off"></div>
+  <button class="primary" id="startBtn">ابدأ التحدّي 🚀</button>
+  <div class="note">هذه لعبة جماهيرية غير رسمية، وليست تابعة أو معتمدة من شاهين. الأسئلة الخاصة بمحتواه عامة حتى لا ننسب إليه معلومات أو أحداثًا غير مؤكدة.</div>
+ </section>
+ <section id="game" class="screen">
+  <div class="hud"><div class="stat"><small>السؤال</small><strong id="qCount">1 / 15</strong></div><div class="stat"><small>النقاط</small><strong id="score">0</strong></div><div class="stat"><small>المتبقي</small><strong id="time">20</strong></div></div>
+  <div class="progress-wrap"><div id="progress" class="progress"></div></div>
+  <div class="qmeta"><span id="category">عالم شاهين</span><span id="timerText" class="timer">⏱ 20s</span></div>
+  <h2 id="question" class="question"></h2>
+  <div id="answers" class="answers"></div>
+  <div id="feedback" class="feedback" aria-live="polite"></div>
+  <div class="question-foot"><span class="muted" id="streak">🔥 سلسلة الإجابات: 0</span><button id="nextBtn" class="primary" hidden>السؤال التالي ←</button></div>
+ </section>
+ <section id="result" class="screen result">
+  <div class="eyebrow">MISSION COMPLETE</div><div class="big" id="resultIcon">🏕️</div><h2 id="resultTitle">أحسنت!</h2><div class="score" id="finalScore">0 / 1500</div>
+  <p id="resultText"></p><div class="features"><span id="correctCount">✅ 0 إجابة صحيحة</span><span id="bestScore">🏆 أفضل نتيجة: 0</span></div>
+  <div class="result-actions"><button class="primary" id="againBtn">العب مرة أخرى ↻</button><button class="secondary" id="shareBtn">شارك نتيجتي</button></div>
+  <div class="note">إهداء بمحبة إلى Survival Shaheen من أحد متابعيه ❤️<br>لو شاهين شاف اللعبة، نتمنى تعجبه!</div><div id="shareStatus" class="toast"></div>
+ </section>
+</main>
+<script>
+const questions = [
+ {c:"عالم شاهين",q:"ما نوع المحتوى الذي يناسب اسم «Survival Shaheen» أكثر؟",a:["مغامرات وتحديات البقاء","مراجعات هواتف فقط","طبخ حلويات فقط","أخبار السيارات"],k:0,e:"اسم Survival ومحتوى المغامرات يرتبطان بتجارب البقاء والاستكشاف."},
+ {c:"عالم شاهين",q:"لو بتتابع صانع محتوى متخصصًا في المغامرات، ما الشيء المفيد الذي تبحث عنه؟",a:["المعلومة والتجربة وطريقة التفكير","عدد المؤثرات فقط","الإعلانات فقط","لون الملابس"],k:0,e:"المحتوى المفيد يجمع بين التجربة والمعلومة."},
+ {c:"عالم شاهين",q:"أي عنوان يبدو أقرب لفيديو من أجواء Survival؟",a:["يوم في البرية: تجهيزات وتحديات","أفضل خلفيات للهاتف","شرح جدول الضرب","تحديث تطبيق الملاحظات"],k:0,e:"التجهيزات والتحديات من موضوعات محتوى البقاء."},
+ {c:"عالم شاهين",q:"ما أفضل طريقة للتأكد من معلومة سمعتها في فيديو؟",a:["الرجوع لمصدر موثوق","نشرها فورًا دون تحقق","تغيير المعلومة","تجاهل كل المصادر"],k:0,e:"التحقق من المصادر يساعد على معرفة المعلومة الصحيحة."},
+ {c:"عالم شاهين",q:"ما التصرف اللطيف لو أعجبتك تجربة لصانع محتوى؟",a:["أكتب تعليقًا محترمًا ومحددًا","أرسل رسائل مزعجة متكررة","أنتحل شخصيته","أهاجم المتابعين الآخرين"],k:0,e:"التشجيع المحترم أفضل طريقة لدعم صانع المحتوى."},
+ {c:"مهارات البقاء",q:"قبل رحلة تخييم، ما أهم خطوة أولى؟",a:["التخطيط ومعرفة الطقس والمكان","الانطلاق دون إخبار أحد","ترك الهاتف بلا شحن","تجاهل التحذيرات"],k:0,e:"التخطيط المسبق ومعرفة الطقس والموقع من أساسيات السلامة."},
+ {c:"مهارات البقاء",q:"ما التصرف الصحيح مع ماء من مصدر طبيعي غير معروف؟",a:["لا أشربه قبل معالجته بطريقة آمنة","أشربه فورًا","أخلطه بالرمل","أتركه في الشمس دقائق فقط"],k:0,e:"الماء الطبيعي قد يحتوي على ملوثات؛ يجب معالجته بطريقة موثوقة."},
+ {c:"مهارات البقاء",q:"أي غرض يساعدك على معرفة الاتجاهات؟",a:["بوصلة","ملعقة","كوب فارغ","وسادة"],k:0,e:"البوصلة أداة مخصصة لتحديد الاتجاهات."},
+ {c:"مهارات البقاء",q:"لماذا من المهم إخبار شخص موثوق بخطة الرحلة؟",a:["ليعرف وجهتك وموعد عودتك","لزيادة وزن الحقيبة","لإلغاء الحاجة للتخطيط","لإخفاء مكانك"],k:0,e:"مشاركة خطتك تساعد الآخرين على الاطمئنان وطلب المساعدة عند الحاجة."},
+ {c:"مهارات البقاء",q:"ما الاختيار الأفضل عند توقع انخفاض الحرارة ليلًا؟",a:["ملابس دافئة وطبقات مناسبة","ملابس صيفية فقط","بلل الملابس","عدم أخذ أي غطاء"],k:0,e:"ارتداء طبقات مناسبة يساعد على الحفاظ على الدفء."},
+ {c:"مهارات البقاء",q:"ما الذي يجب فعله إذا ضللت الطريق في مكان طبيعي؟",a:["أتوقف في مكان آمن وأطلب المساعدة","أواصل السير عشوائيًا","أركض في أي اتجاه","أتجاهل علامات الطريق"],k:0,e:"التوقف بمكان آمن وتجنب الحركة العشوائية يقللان خطر الابتعاد أكثر."},
+ {c:"مهارات البقاء",q:"أي شيء يجب أن يكون ضمن حقيبة الإسعافات الأولية؟",a:["ضمادات ومستلزمات إسعاف أساسية","ألعاب فقط","أوراق ملونة","أكواب زجاجية"],k:0,e:"حقيبة الإسعافات تضم مستلزمات أساسية مناسبة للرحلة."},
+ {c:"مهارات البقاء",q:"لماذا لا نترك المخلفات في الطبيعة؟",a:["لحماية البيئة والحياة البرية","لأنها تجعل الحقيبة أخف","لأنها تجذب المطر","لأنها تغير اتجاه الرياح"],k:0,e:"ترك المكان نظيفًا يحمي البيئة والحيوانات."},
+ {c:"مهارات البقاء",q:"إذا رأيت حيوانًا بريًا، ما التصرف الأكثر أمانًا؟",a:["أحافظ على مسافة ولا أحاول لمسه","أقترب لإطعامه","أحاول الإمساك به","أحاصره للتصوير"],k:0,e:"الحفاظ على مسافة آمنة يحميك ويحمي الحيوان."},
+ {c:"مهارات البقاء",q:"ما أفضل وصف للمستكشف المسؤول؟",a:["يستعد ويحترم الطبيعة ويتبع إرشادات السلامة","يخاطر لمجرد التصوير","يتجاهل الطقس","يترك المخلفات خلفه"],k:0,e:"المغامرة الجيدة تجمع الفضول مع الاستعداد واحترام الطبيعة."}
+];
+let order=[],idx=0,score=0,correct=0,streak=0,timeLeft=20,timer=null,locked=false,player="";
+const $=id=>document.getElementById(id);
+function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));$(id).classList.add("active")}
+function shuffle(arr){let a=[...arr];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function sound(ok){try{let ctx=new (window.AudioContext||window.webkitAudioContext)(),o=ctx.createOscillator(),g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.type="sine";o.frequency.value=ok?660:190;g.gain.setValueAtTime(.08,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.18);o.start();o.stop(ctx.currentTime+.18)}catch(e){}}
+function start(){player=$("playerName").value.trim()||"المستكشف";order=shuffle(questions);idx=0;score=0;correct=0;streak=0;show("game");render()}
+function render(){locked=false;clearInterval(timer);let q=order[idx];$("qCount").textContent=`${idx+1} / ${order.length}`;$("score").textContent=score;$("progress").style.width=(idx/order.length*100)+"%";$("category").textContent=q.c;$("question").textContent=q.q;$("feedback").textContent="";$("streak").textContent="🔥 سلسلة الإجابات: "+streak;$("nextBtn").hidden=true;$("answers").innerHTML="";
+q.a.forEach((a,i)=>{let b=document.createElement("button");b.className="answer";b.innerHTML=`<span class="letter">${["أ","ب","ج","د"][i]}</span>${a}`;b.onclick=()=>answer(i,b);$("answers").appendChild(b)});
+timeLeft=20;updateTime();timer=setInterval(()=>{timeLeft--;updateTime();if(timeLeft<=0){clearInterval(timer);answer(-1,null)}},1000)}
+function updateTime(){$("time").textContent=timeLeft;$("timerText").textContent="⏱ "+timeLeft+"s";$("timerText").classList.toggle("urgent",timeLeft<=5)}
+function answer(choice,btn){if(locked)return;locked=true;clearInterval(timer);let q=order[idx],buttons=[...$("answers").children],ok=choice===q.k;if(ok){correct++;streak++;let earned=100+timeLeft*5+(streak>1?25:0);score+=earned;sound(true);$("feedback").textContent=`إجابة صحيحة! +${earned} نقطة 🎉`;}else{streak=0;sound(false);$("feedback").textContent=choice===-1?`انتهى الوقت! الإجابة: ${q.a[q.k]}`:`ليست الإجابة الصحيحة. الإجابة: ${q.a[q.k]}`;}
+buttons.forEach((b,i)=>{b.disabled=true;if(i===q.k)b.classList.add("correct");else if(i===choice)b.classList.add("wrong")});$("feedback").textContent+=" — "+q.e;$("score").textContent=score;$("streak").textContent="🔥 سلسلة الإجابات: "+streak;$("nextBtn").hidden=false;$("nextBtn").textContent=idx===order.length-1?"عرض النتيجة 🏆":"السؤال التالي ←"}
+function next(){idx++;if(idx>=order.length)finish();else render()}
+function finish(){clearInterval(timer);show("result");let max=order.length*200;let pct=correct/order.length;$("finalScore").textContent=score+" نقطة";$("resultIcon").textContent=pct===1?"🏆":pct>=.7?"🧭":pct>=.4?"🏕️":"🌱";$("resultTitle").textContent=pct===1?"أسطورة البقاء!":pct>=.7?"مستكشف محترف!":pct>=.4?"بداية قوية!":"كل مغامرة بتعلمك!";$("resultText").textContent=`يا ${player}، أجبت عن ${correct} من ${order.length} سؤالًا بشكل صحيح. ${pct>=.7?"واضح إن عندك روح المستكشف!":"استمر في التعلم، والمغامرة القادمة فرصتك للتألق!"}`;$("correctCount").textContent=`✅ ${correct} / ${order.length} صحيحة`;let best=Number(localStorage.getItem("sqBest")||0);if(score>best){best=score;localStorage.setItem("sqBest",best)}$("bestScore").textContent="🏆 أفضل نتيجة: "+best;$("shareStatus").textContent=""}
+$("startBtn").onclick=start;$("nextBtn").onclick=next;$("againBtn").onclick=start;
+$("shareBtn").onclick=async()=>{let msg=`خضت تحدي SHAHEEN QUIZ! نتيجتي ${score} نقطة وأجبت صح عن ${correct} من 15 سؤالًا. 🧭❤️`;$("shareStatus").textContent="";try{if(navigator.share)await navigator.share({title:"SHAHEEN QUIZ",text:msg});else{await navigator.clipboard.writeText(msg);$("shareStatus").textContent="تم نسخ نتيجتك! شاركها مع أصحابك."}}catch(e){$("shareStatus").textContent="يمكنك مشاركة نتيجتك: "+msg}};
+</script>
+</body></html>
