@@ -129,18 +129,32 @@ const questions = [
  {c:"مهارات البقاء",q:"إذا رأيت حيوانًا بريًا، ما التصرف الأكثر أمانًا؟",a:["أحافظ على مسافة ولا أحاول لمسه","أقترب لإطعامه","أحاول الإمساك به","أحاصره للتصوير"],k:0,e:"الحفاظ على مسافة آمنة يحميك ويحمي الحيوان."},
  {c:"مهارات البقاء",q:"ما أفضل وصف للمستكشف المسؤول؟",a:["يستعد ويحترم الطبيعة ويتبع إرشادات السلامة","يخاطر لمجرد التصوير","يتجاهل الطقس","يترك المخلفات خلفه"],k:0,e:"المغامرة الجيدة تجمع الفضول مع الاستعداد واحترام الطبيعة."}
 ];
-let order=[],idx=0,score=0,correct=0,streak=0,timeLeft=20,timer=null,locked=false,player="";
+let order=[],idx=0,score=0,correct=0,streak=0,timeLeft=20,timer=null,locked=false,player="",answerSlots=[];
 const $=id=>document.getElementById(id);
 function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));$(id).classList.add("active")}
 function shuffle(arr){let a=[...arr];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function sound(ok){try{let ctx=new (window.AudioContext||window.webkitAudioContext)(),o=ctx.createOscillator(),g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.type="sine";o.frequency.value=ok?660:190;g.gain.setValueAtTime(.08,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.18);o.start();o.stop(ctx.currentTime+.18)}catch(e){}}
-function start(){player=$("playerName").value.trim()||"المستكشف";order=shuffle(questions);idx=0;score=0;correct=0;streak=0;show("game");render()}
+function start(){
+player=$("playerName").value.trim()||"المستكشف";
+order=shuffle(questions);
+// توزيع متوازن لمواضع الإجابة الصحيحة بين أ، ب، ج، د في كل جولة
+answerSlots=shuffle([...Array(4).keys(),...Array(4).keys(),...Array(4).keys(),0,1,2]);
+idx=0;score=0;correct=0;streak=0;show("game");render()}
 function render(){locked=false;clearInterval(timer);let q=order[idx];$("qCount").textContent=`${idx+1} / ${order.length}`;$("score").textContent=score;$("progress").style.width=(idx/order.length*100)+"%";$("category").textContent=q.c;$("question").textContent=q.q;$("feedback").textContent="";$("streak").textContent="🔥 سلسلة الإجابات: "+streak;$("nextBtn").hidden=true;$("answers").innerHTML="";
-q.a.forEach((a,i)=>{let b=document.createElement("button");b.className="answer";b.innerHTML=`<span class="letter">${["أ","ب","ج","د"][i]}</span>${a}`;b.onclick=()=>answer(i,b);$("answers").appendChild(b)});
+const correctSlot=answerSlots[idx];
+const wrongOptions=shuffle(q.a.map((_,i)=>i).filter(i=>i!==q.k));
+q.displayOrder=[];let wrongIndex=0;
+for(let displayIndex=0;displayIndex<4;displayIndex++){
+ const originalIndex=displayIndex===correctSlot?q.k:wrongOptions[wrongIndex++];
+ q.displayOrder.push(originalIndex);
+ let a=q.a[originalIndex],b=document.createElement("button");b.className="answer";
+ b.innerHTML=`<span class="letter">${["أ","ب","ج","د"][displayIndex]}</span>${a}`;
+ b.onclick=()=>answer(displayIndex,b);$("answers").appendChild(b)
+}
 timeLeft=20;updateTime();timer=setInterval(()=>{timeLeft--;updateTime();if(timeLeft<=0){clearInterval(timer);answer(-1,null)}},1000)}
 function updateTime(){$("time").textContent=timeLeft;$("timerText").textContent="⏱ "+timeLeft+"s";$("timerText").classList.toggle("urgent",timeLeft<=5)}
-function answer(choice,btn){if(locked)return;locked=true;clearInterval(timer);let q=order[idx],buttons=[...$("answers").children],ok=choice===q.k;if(ok){correct++;streak++;let earned=100+timeLeft*5+(streak>1?25:0);score+=earned;sound(true);$("feedback").textContent=`إجابة صحيحة! +${earned} نقطة 🎉`;}else{streak=0;sound(false);$("feedback").textContent=choice===-1?`انتهى الوقت! الإجابة: ${q.a[q.k]}`:`ليست الإجابة الصحيحة. الإجابة: ${q.a[q.k]}`;}
-buttons.forEach((b,i)=>{b.disabled=true;if(i===q.k)b.classList.add("correct");else if(i===choice)b.classList.add("wrong")});$("feedback").textContent+=" — "+q.e;$("score").textContent=score;$("streak").textContent="🔥 سلسلة الإجابات: "+streak;$("nextBtn").hidden=false;$("nextBtn").textContent=idx===order.length-1?"عرض النتيجة 🏆":"السؤال التالي ←"}
+function answer(choice,btn){if(locked)return;locked=true;clearInterval(timer);let q=order[idx],buttons=[...$("answers").children],correctDisplayIndex=q.displayOrder.indexOf(q.k),ok=choice===correctDisplayIndex;if(ok){correct++;streak++;let earned=100+timeLeft*5+(streak>1?25:0);score+=earned;sound(true);$("feedback").textContent=`إجابة صحيحة! +${earned} نقطة 🎉`;}else{streak=0;sound(false);$("feedback").textContent=choice===-1?`انتهى الوقت! الإجابة: ${q.a[q.k]}`:`ليست الإجابة الصحيحة. الإجابة: ${q.a[q.k]}`;}
+buttons.forEach((b,i)=>{b.disabled=true;if(i===correctDisplayIndex)b.classList.add("correct");else if(i===choice)b.classList.add("wrong")});$("feedback").textContent+=" — "+q.e;$("score").textContent=score;$("streak").textContent="🔥 سلسلة الإجابات: "+streak;$("nextBtn").hidden=false;$("nextBtn").textContent=idx===order.length-1?"عرض النتيجة 🏆":"السؤال التالي ←"}
 function next(){idx++;if(idx>=order.length)finish();else render()}
 function finish(){clearInterval(timer);show("result");let max=order.length*200;let pct=correct/order.length;$("finalScore").textContent=score+" نقطة";$("resultIcon").textContent=pct===1?"🏆":pct>=.7?"🧭":pct>=.4?"🏕️":"🌱";$("resultTitle").textContent=pct===1?"أسطورة البقاء!":pct>=.7?"مستكشف محترف!":pct>=.4?"بداية قوية!":"كل مغامرة بتعلمك!";$("resultText").textContent=`يا ${player}، أجبت عن ${correct} من ${order.length} سؤالًا بشكل صحيح. ${pct>=.7?"واضح إن عندك روح المستكشف!":"استمر في التعلم، والمغامرة القادمة فرصتك للتألق!"}`;$("correctCount").textContent=`✅ ${correct} / ${order.length} صحيحة`;let best=Number(localStorage.getItem("sqBest")||0);if(score>best){best=score;localStorage.setItem("sqBest",best)}$("bestScore").textContent="🏆 أفضل نتيجة: "+best;$("shareStatus").textContent=""}
 $("startBtn").onclick=start;$("nextBtn").onclick=next;$("againBtn").onclick=start;
